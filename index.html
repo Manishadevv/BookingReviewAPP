@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Review</title>
+    <style>
+        body {
+          margin: 0;
+          font-family: Arial, sans-serif;
+          background: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+          background-size: cover;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+        }
+
+        .review-container {
+          background: rgba(40, 40, 40, 0.9);
+          color: #f5f5f5;
+          padding: 40px;
+          border-radius: 15px;
+          width: 520px;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .review-container h1 {
+          text-align: center;
+          margin-bottom: 20px;
+          color: #e0e0e0;
+        }
+
+        label {
+          display: block;
+          margin-bottom: 8px;
+          font-weight: bold;
+          color: #ccc;
+        }
+
+        input, textarea, select {
+          width: 100%;
+          padding: 10px;
+          margin-bottom: 20px;
+          border-radius: 8px;
+          border: none;
+          font-size: 14px;
+        }
+
+        input, select {
+          background-color: #f0f0f0;
+        }
+
+        textarea {
+          background-color: #f0f0f0;
+          resize: none;
+          height: 100px;
+        }
+
+        button {
+          width: 100%;
+          padding: 12px;
+          background: linear-gradient(to right, #555, #333);
+          color: white;
+          font-size: 16px;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: 0.3s;
+          margin-bottom: 10px;
+        }
+
+        button:hover {
+          background: linear-gradient(to right, #777, #444);
+        }
+
+        .success-message {
+          margin-top: 15px;
+          color: #4caf50;
+          font-weight: bold;
+          text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="review-container">
+    <h1>Write a Review</h1>
+    <form id="reviewForm">
+        <label for="name">Your Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+
+        <label for="hotel">Hotel Name</label>
+        <input type="text" id="hotel" placeholder="Enter hotel name" required>
+
+        <label for="rating">Rating</label>
+        <select id="rating" required>
+            <option value="" disabled selected>Select rating</option>
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Good</option>
+            <option value="3">⭐⭐⭐ Average</option>
+            <option value="2">⭐⭐ Poor</option>
+            <option value="1">⭐ Very Bad</option>
+        </select>
+
+        <label for="comment">Your Review</label>
+        <textarea id="comment" placeholder="Write your review here..." required></textarea>
+
+        <label for="ota">OTA’s Link</label>
+        <input type="url" id="ota" placeholder="Enter OTA booking link (optional)">
+
+        <!-- Extra input fields can be added in the future here -->
+
+        <button type="submit">Submit Review</button>
+        <button type="button" onclick="window.location.href='http://localhost:8080/review.html'">Go to Reviews Page</button>
+        <div class="success-message" id="successMessage"></div>
+    </form>
+</div>
+
+<script>
+    document.getElementById("reviewForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const hotel = document.getElementById("hotel").value;
+      const rating = document.getElementById("rating").value;
+      const comment = document.getElementById("comment").value;
+      const ota = document.getElementById("ota").value || "N/A"; // optional
+      const date = new Date().toISOString().split("T")[0];
+
+      // Flexible array structure (handles extra fields if added later)
+      const review = [name, hotel, rating, comment, ota, date];
+
+      try {
+        const response = await fetch("http://localhost:8080/api/sheets/write", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(review)
+        });
+
+        if (response.ok) {
+          document.getElementById("successMessage").textContent = "✅ Review submitted successfully!";
+          document.getElementById("reviewForm").reset();
+        } else {
+          document.getElementById("successMessage").textContent = "❌ Failed to submit review.";
+        }
+      } catch (error) {
+        document.getElementById("successMessage").textContent = "⚠️ Error connecting to server.";
+      }
+    });
+</script>
+</body>
+</html>

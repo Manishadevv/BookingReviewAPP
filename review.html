@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Reviews</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url('https://media.weddingz.in/images/1ad3154c16dbaed24af930f76abf03d2/five-star-wedding-venues-in-bangalore-1.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #333;
+      padding: 30px;
+    }
+
+    .overlay {
+      background: rgba(46, 46, 46, 0.85);
+      min-height: 100vh;
+      padding: 40px;
+      border-radius: 15px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0;
+      color: #f5f5f5;
+    }
+
+    .post-btn {
+      padding: 10px 18px;
+      background: linear-gradient(to right, #555, #333);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 15px;
+      text-decoration: none;
+    }
+
+    .post-btn:hover {
+      background: linear-gradient(to right, #777, #444);
+    }
+
+    .hotel-block {
+      background: #3a3a3a;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      color: #f5f5f5;
+    }
+
+    .hotel-block h2 {
+      margin-top: 0;
+      color: #fff;
+    }
+
+    .review-count {
+      font-weight: bold;
+      color: #ccc;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .refresh-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 12px 20px;
+      background: linear-gradient(to right, #555, #333);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 16px;
+    }
+
+    .refresh-btn:hover {
+      background: linear-gradient(to right, #777, #444);
+    }
+  </style>
+</head>
+<body>
+<div class="overlay">
+  <div class="header">
+    <h1>Hotel Reviews Summary</h1>
+    <a href="http://localhost:8080/index.html" class="post-btn">➕ Post Review</a>
+  </div>
+  <button class="refresh-btn" onclick="loadReviews()">🔄 Refresh Reviews</button>
+  <div id="reviewsContainer"></div>
+</div>
+
+<script>
+  async function loadReviews() {
+    const container = document.getElementById("reviewsContainer");
+    container.innerHTML = "<p style='color:white;'>Loading reviews...</p>";
+
+    try {
+      const response = await fetch("http://localhost:8080/api/sheets/read");
+      const data = await response.json();
+
+      // Expected format: [Name, Hotel, Rating, Comment, OTA, Date]
+      const hotels = {};
+
+      data.forEach(row => {
+        const [name, hotel, rating, comment, ota, date] = row;
+
+        if (!hotel) return; // skip rows without hotel
+
+        if (!hotels[hotel]) {
+          hotels[hotel] = {
+            totalReviews: 0,
+            userCounts: {}
+          };
+        }
+
+        hotels[hotel].totalReviews++;
+
+        if (!hotels[hotel].userCounts[name]) {
+          hotels[hotel].userCounts[name] = 0;
+        }
+        hotels[hotel].userCounts[name]++;
+      });
+
+      container.innerHTML = "";
+
+      Object.keys(hotels).forEach(hotel => {
+        const block = document.createElement("div");
+        block.className = "hotel-block";
+
+        block.innerHTML = `
+          <h2>${hotel}</h2>
+          <p class="review-count">Total Reviews: ${hotels[hotel].totalReviews}</p>
+          <ul>
+            ${Object.entries(hotels[hotel].userCounts).map(([user, count]) =>
+              `<li>${user} has rated ${count} times for ${hotel}</li>`
+            ).join("")}
+          </ul>
+        `;
+
+        container.appendChild(block);
+      });
+
+      if (Object.keys(hotels).length === 0) {
+        container.innerHTML = "<p style='color:white;'>No reviews found.</p>";
+      }
+    } catch (error) {
+      container.innerHTML = "<p style='color:white;'>⚠️ Error fetching reviews.</p>";
+      console.error(error);
+    }
+  }
+
+  // Load reviews when page opens
+  loadReviews();
+</script>
+</body>
+</html>
